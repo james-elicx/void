@@ -6,7 +6,12 @@ import { eq, sql as drizzleSql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { readInsightsBody } from '../analytics/insights/report-read.ts';
-import { INSIGHT_REPORTS, isInsightReport } from '../analytics/insights/report-types.ts';
+import {
+  INSIGHT_REPORTS,
+  INSIGHT_REPORT_FILTERS,
+  isInsightReport,
+  refusedReportFilter,
+} from '../analytics/insights/report-types.ts';
 import {
   EMPTY_VISIT_ROWS,
   VISIT_BREAKDOWN_DEFAULT_LIMIT,
@@ -471,6 +476,20 @@ const projectAnalytics = new Hono<ApiEnv>()
         400,
       );
     }
+    // A report refuses a filter it cannot apply; one it takes is applied to its numbers.
+    const trafficGiven = Boolean(context.req.query('traffic'));
+    if (report !== null) {
+      const refused = refusedReportFilter(
+        report,
+        context.req.query('host') || null,
+        trafficGiven ? trafficParam : null,
+      );
+      if (refused) {
+        return context.json(badParam(refused.name, refused.message), 400);
+      }
+    }
+    const traffic =
+      report === null || trafficGiven ? trafficParam : INSIGHT_REPORT_FILTERS[report].traffic[0];
 
     const scope = await readVisitScope(context, access.project);
     if (scope instanceof Response) {
@@ -487,7 +506,7 @@ const projectAnalytics = new Hono<ApiEnv>()
         projectId,
         report,
         range: rangeParam,
-        traffic: trafficParam,
+        traffic,
         host: hostParam,
         hosts,
         pathsHidden,
