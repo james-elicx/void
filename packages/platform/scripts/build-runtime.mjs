@@ -172,6 +172,7 @@ try {
     appAccessSetup: 1,
     runtimeLogs: 1,
     securityAudits: 1,
+    insights: 1,
     images: 1,
     outboundPolicy: 1,
     cloudflareArtifacts: 1,
