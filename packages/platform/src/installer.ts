@@ -55,7 +55,7 @@ export type PlatformRuntimeManifest = Readonly<{
   storageLocationHint?: 1;
   /** The runtime ships the `SecurityScanScheduler` class and reads `capabilities.securityAudits`. */
   securityAudits?: 1;
-  /** The runtime ships the `InsightsScheduler` class (design doc 0101). */
+  /** The runtime ships the `InsightsScheduler` class (design doc 0107). */
   insights?: 1;
   /** The proxy meters the `Images` entrypoint and the API counts its usage. */
   images?: 1;
